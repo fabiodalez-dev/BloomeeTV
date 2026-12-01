@@ -271,11 +271,61 @@ class TvRow extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               clipBehavior: Clip.none,
               padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 8),
-              itemCount: itemCount,
+              // YouTube manda solo i primi elementi di una fila (10 album di
+              // un artista): in fondo c'è "Vedi tutti", così si continua a
+              // destra invece di dover risalire al titolo.
+              itemCount:
+                  itemCount + (onTitleTap != null && itemCount > 0 ? 1 : 0),
               separatorBuilder: (_, __) => const SizedBox(width: 22),
-              itemBuilder: itemBuilder,
+              itemBuilder: (context, i) => i < itemCount
+                  ? itemBuilder(context, i)
+                  : _SeeAllCard(rowTitle: title, onTap: onTitleTap!),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Ultima card di una [TvRow] con elenco completo: apre lo stesso elenco del
+/// titolo "Titolo › Tutti".
+class _SeeAllCard extends StatelessWidget {
+  const _SeeAllCard({required this.rowTitle, required this.onTap});
+  final String rowTitle;
+  final VoidCallback onTap;
+  static const size = 170.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TvFocusable(
+            semanticLabel: 'Vedi tutti, $rowTitle',
+            onTap: onTap,
+            scaleOnFocus: 1.07,
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              width: size,
+              height: size,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                  color: TvColors.surfaceHi,
+                  borderRadius: BorderRadius.circular(12)),
+              child: const Icon(Icons.chevron_right_rounded,
+                  color: TvColors.textDim, size: 84),
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text('Vedi tutti',
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: TvText.card),
+          Text(rowTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TvText.cardSub),
         ],
       ),
     );
